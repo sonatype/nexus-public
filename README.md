@@ -13,23 +13,14 @@
 
 -->
 
+
 # Sonatype Nexus Repository Core
 
-Sonatype Nexus Repository is the single source of truth for all your internal and third-party binaries, components, and packages. Integrate all your development tools into a centralized binary repository manager so that you can choose the best open source components, optimize your build performance, and ship code quickly while increasing visibility across your SDLC.
+For years, Nexus Repository OSS Core has helped teams manage the components they rely on to build software. As the project evolves, the OSS Core codebase will no longer receive updates.
 
-This is the open source codebase of Nexus Repository Core. This contains functionality for maven, raw, and APT repository formats, and uses an embedded H2 database that is appropriate for small workloads.
+If you’re looking for a free version of Nexus Repository that continues to receive new functionality and security updates, [Nexus Repository Community Edition is available here](https://www.sonatype.com/products/nexus-community-edition-download). It gives teams a way to keep using Nexus Repository while Sonatype continues investing in a free edition.
 
-For a fully-featured version of Nexus Repository, download the Community Edition binary from https://www.sonatype.com/products/nexus-community-edition-download. Community Edition includes additional format support such as npm, Docker, NuGet, PyPI and many others. It also allows use of an external PostgreSQL database that allows you to deploy Nexus Repository under Kubernetes.
-
-#### Issues
-
-If you are using Nexus Repository Core or Community Edition and need to report an issue or request an enhancement, [open an issue here](https://github.com/sonatype/nexus-public/issues).
-
-For help with Nexus Repository Core or Community Edition, please join the [Sonatype Community](https://community.sonatype.com/) to get tips and tricks from other users.
-
-To report a security vulnerability, please see https://www.sonatype.com/report-a-security-vulnerability
-
-Sonatype Nexus Repository Pro customers can contact our world-class support team at https://support.sonatype.com/.
+The [nexus-public repository](https://github.com/sonatype/nexus-public/) will remain open for OSS Core users to share feedback. You can also tell Sonatype what you need through [the community feedback form](https://community.sonatype.com/c/nexus-repository/6). Your input will help Sonatype understand community needs and inform future decisions about an open-source version of Nexus Repository.
 
 ## Build Requirements
 
