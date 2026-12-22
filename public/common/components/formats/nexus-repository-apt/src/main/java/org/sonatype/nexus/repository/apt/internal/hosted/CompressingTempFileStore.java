@@ -73,6 +73,7 @@ public class CompressingTempFileStore
     for (FileHolder holder : holdersByKey.values()) {
       deleteFile(holder.bzTempFile, notDeletedFiles);
       deleteFile(holder.gzTempFile, notDeletedFiles);
+      deleteFile(holder.plainTempFile, notDeletedFiles);
     }
 
     if (!notDeletedFiles.isEmpty()) {
