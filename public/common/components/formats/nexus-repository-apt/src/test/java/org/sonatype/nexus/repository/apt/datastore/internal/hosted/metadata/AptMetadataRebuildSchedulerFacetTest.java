@@ -38,6 +38,7 @@ import org.sonatype.nexus.repository.config.Configuration;
 import org.sonatype.nexus.repository.content.Asset;
 import org.sonatype.nexus.repository.content.event.asset.AssetCreatedEvent;
 import org.sonatype.nexus.repository.content.event.asset.AssetDeletedEvent;
+import org.sonatype.nexus.repository.content.event.asset.AssetDownloadedEvent;
 import org.sonatype.nexus.repository.content.event.asset.AssetPurgedEvent;
 import org.sonatype.nexus.repository.content.event.asset.AssetUpdatedEvent;
 import org.sonatype.nexus.repository.content.event.component.ComponentPurgedEvent;
@@ -255,6 +256,18 @@ public class AptMetadataRebuildSchedulerFacetTest
   public void testAssetUpdatedEvent_DifferentRepository_IgnoresEvent() {
     Asset asset = mockDebAsset();
     AssetUpdatedEvent event = mockAssetUpdatedEvent(otherRepository, asset);
+
+    underTest.on(event);
+
+    verify(taskScheduler, never()).scheduleTask(any(TaskConfiguration.class), any(Once.class));
+  }
+
+  @Test
+  public void testAssetDownloadedEvent_SameRepository_IgnoresEvent() {
+    Asset asset = mockDebAsset();
+    AssetDownloadedEvent event = mock(AssetDownloadedEvent.class);
+    when(event.getRepository()).thenReturn(Optional.of(repository));
+    when(event.getAsset()).thenReturn(asset);
 
     underTest.on(event);
 
