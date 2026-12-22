@@ -35,6 +35,7 @@ import org.sonatype.nexus.repository.config.Configuration;
 import org.sonatype.nexus.repository.content.Asset;
 import org.sonatype.nexus.repository.content.event.asset.AssetCreatedEvent;
 import org.sonatype.nexus.repository.content.event.asset.AssetDeletedEvent;
+import org.sonatype.nexus.repository.content.event.asset.AssetDownloadedEvent;
 import org.sonatype.nexus.repository.content.event.asset.AssetPurgedEvent;
 import org.sonatype.nexus.repository.content.event.asset.AssetUpdatedEvent;
 import org.sonatype.nexus.repository.content.event.component.ComponentPurgedEvent;
@@ -182,6 +183,9 @@ public class AptMetadataRebuildSchedulerFacet
   @Subscribe
   @AllowConcurrentEvents
   public void on(final AssetUpdatedEvent event) {
+    if (event instanceof AssetDownloadedEvent) {
+      return; // a download does not change the package index
+    }
     handleAssetEvent("AssetUpdatedEvent", event.getRepository(), event.getAsset());
   }
 
