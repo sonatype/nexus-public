@@ -137,6 +137,8 @@ public class AptProxyMetadataFacetTest
 
   private ObjectMapper objectMapper;
 
+  private final Map<String, byte[]> storedContent = new HashMap<>();
+
   private AptProxyMetadataFacet underTest;
 
   @Before
@@ -1465,7 +1467,6 @@ public class AptProxyMetadataFacetTest
     verify(contentFacet, atLeast(1)).put(pathCaptor.capture(), payloadCaptor.capture());
 
     List<String> paths = pathCaptor.getAllValues();
-    List<Payload> payloads = payloadCaptor.getAllValues();
 
     // Find the plain focal/main/amd64 Packages file
     int packagesIdx = -1;
@@ -1478,10 +1479,7 @@ public class AptProxyMetadataFacetTest
     }
     assertThat("focal amd64 Packages file should be written", packagesIdx, greaterThanOrEqualTo(0));
 
-    String packagesContent;
-    try (InputStream is = payloads.get(packagesIdx).openInputStream()) {
-      packagesContent = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-    }
+    String packagesContent = new String(storedContent.get(paths.get(packagesIdx)), StandardCharsets.UTF_8);
 
     // Focal package must be present
     assertThat("focal Packages file must contain the focal package version",
@@ -1595,7 +1593,6 @@ public class AptProxyMetadataFacetTest
     verify(contentFacet, atLeast(1)).put(pathCaptor.capture(), payloadCaptor.capture());
 
     List<String> paths = pathCaptor.getAllValues();
-    List<Payload> payloads = payloadCaptor.getAllValues();
 
     int packagesIdx = -1;
     for (int i = 0; i < paths.size(); i++) {
@@ -1607,10 +1604,7 @@ public class AptProxyMetadataFacetTest
     }
     assertThat("focal amd64 Packages file should be written", packagesIdx, greaterThanOrEqualTo(0));
 
-    String packagesContent;
-    try (InputStream is = payloads.get(packagesIdx).openInputStream()) {
-      packagesContent = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-    }
+    String packagesContent = new String(storedContent.get(paths.get(packagesIdx)), StandardCharsets.UTF_8);
 
     // NEXUS-49457: previously cached focal package must survive upstream deletion
     assertThat("focal Packages must contain previously-cached focal package (NEXUS-49457)",
@@ -1737,7 +1731,6 @@ public class AptProxyMetadataFacetTest
     verify(contentFacet, atLeast(1)).put(pathCaptor.capture(), payloadCaptor.capture());
 
     List<String> paths = pathCaptor.getAllValues();
-    List<Payload> payloads = payloadCaptor.getAllValues();
 
     int packagesIdx = -1;
     for (int i = 0; i < paths.size(); i++) {
@@ -1749,10 +1742,7 @@ public class AptProxyMetadataFacetTest
     }
     assertThat("focal amd64 Packages file should be written", packagesIdx, greaterThanOrEqualTo(0));
 
-    String packagesContent;
-    try (InputStream is = payloads.get(packagesIdx).openInputStream()) {
-      packagesContent = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-    }
+    String packagesContent = new String(storedContent.get(paths.get(packagesIdx)), StandardCharsets.UTF_8);
 
     // Package B must be present (from upstream)
     assertThat("Packages must contain zabbix-agent2 (still in upstream)",
@@ -1775,7 +1765,14 @@ public class AptProxyMetadataFacetTest
     when(releaseAsset.blob()).thenReturn(Optional.of(assetBlob));
     when(releaseAsset.download()).thenReturn(new Content(new BytesPayload("test".getBytes(), "text/plain")));
 
-    when(contentFacet.put(anyString(), any())).thenReturn(releaseAsset);
+    // Read the payload during put(), as the real facet does: temp files are deleted once the rebuild finishes
+    when(contentFacet.put(anyString(), any())).thenAnswer(invocation -> {
+      Payload payload = invocation.getArgument(1);
+      try (InputStream is = payload.openInputStream()) {
+        storedContent.put(invocation.getArgument(0), is.readAllBytes());
+      }
+      return releaseAsset;
+    });
 
     // Setup signing
     when(signingFacet.signInline(anyString())).thenReturn("signed-inline".getBytes());
